@@ -20,12 +20,14 @@
 ;; can never drift from the registry (see docs/adr/0001).
 ;;
 ;; Run (from this web/ directory, inside the monorepo checkout;
-;; standalone forks clone kotoba-lang/{industry,html,jp-go-digital-design-system}
+;; standalone forks clone kotoba-lang/{industry,html,css,jp-go-digital-design-system}
 ;; as siblings, same layout as the venture quickstarts):
 ;;   ../../../../node_modules/.bin/nbb \
-;;     --classpath "../../../kotoba-lang/html/src:../../../kotoba-lang/jp-go-digital-design-system/src" \
+;;     --classpath "../../../kotoba-lang/html/src:../../../kotoba-lang/css/src:../../../kotoba-lang/jp-go-digital-design-system/src" \
 ;;     generate.cljs [path-to-registry.edn]
 (require '[clojure.edn :as edn]
+         '[css.core :as css]
+         '[html.core]
          '[jp-go-dds.core :as dds]
          '[jp-go-dds.page :as page]
          '["fs" :as fs])
@@ -60,30 +62,39 @@
 
 (def demo-urls (vec (keep :demo industries)))
 
-;; ページ固有の微調整のみ。色・字送りは DADS token を参照し raw hex は書かない
-;; (kotoba-uiux 規約)。レイアウトの土台は dds-ext-*(jp-go-dds.core/ext-css)。
-(def app-css
-  (str
-   ".fleet-header{padding-block:2.5rem 0}"
-   ".fleet-header .dads-heading{margin:0 0 .5rem}"
-   ".fleet-lead{color:var(--color-neutral-solid-gray-700);line-height:1.7;margin:.75rem 0 0}"
-   ".dds-ext-section>.dds-ext-stack{margin-top:1.5rem}"
-   ".fleet-card .dads-heading{margin:0 0 .5rem}"
-   ".fleet-card p{margin:0;color:var(--color-neutral-solid-gray-700);line-height:1.7}"
-   ".fleet-search{max-width:32rem;margin-bottom:1.5rem}"
+;; ページ固有の微調整のみ。**CSS は EDN で書く**(生 CSS 記法を持ち込まない) —
+;; kotoba-lang/css が `[selector decls]` のベクタ列を CSS 文字列にする。map では
+;; なくベクタ列にしているのは順序のため(Clojure の map は要素数が閾値を超えると
+;; ハッシュ順になり、CSS のカスケード=後勝ちが壊れる)。
+;; 色・字送りは DADS token を参照し raw hex は書かない(kotoba-uiux 規約)。
+;; レイアウトの土台は dds-ext-*(jp-go-dds.core/ext-rules)。
+(def app-rules
+  [[".fleet-header" {:padding-block "2.5rem 0"}]
+   [".fleet-header .dads-heading" {:margin "0 0 .5rem"}]
+   [".fleet-lead" {:color "var(--color-neutral-solid-gray-700)"
+                   :line-height 1.7 :margin ".75rem 0 0"}]
+   [".dds-ext-section>.dds-ext-stack" {:margin-top "1.5rem"}]
+   [".fleet-card .dads-heading" {:margin "0 0 .5rem"}]
+   [".fleet-card p" {:margin 0 :color "var(--color-neutral-solid-gray-700)"
+                     :line-height 1.7}]
+   [".fleet-search" {:max-width "32rem" :margin-bottom "1.5rem"}]
    ;; DADS の input 自体は幅指定を持たない(ブラウザ既定の size に従う)ので
    ;; field 幅いっぱいに広げる。放置すると placeholder が途中で切れる。
-   ".fleet-search .dads-input-text__input{width:100%}"
-   ".fleet-empty{color:var(--color-neutral-solid-gray-600);margin-top:1rem}"
-   ".fleet-steps{line-height:1.9;padding-left:1.25rem;margin:0}"
-   ".fleet-steps li{margin-block:.35rem}"
-   ".fleet-footer{border-top:1px solid var(--color-neutral-solid-gray-200);"
-   "margin-top:3rem;padding-block:1.5rem 3rem;"
-   "color:var(--color-neutral-solid-gray-600);font-size:.875rem;line-height:1.8}"
-   ".fleet-footer p{margin:0}"
-   "code{font-family:var(--font-family-mono);background:var(--color-neutral-solid-gray-50);"
-   "border:1px solid var(--color-neutral-solid-gray-200);border-radius:4px;"
-   "padding:1px 5px;font-size:.9em}"))
+   [".fleet-search .dads-input-text__input" {:width "100%"}]
+   [".fleet-empty" {:color "var(--color-neutral-solid-gray-600)" :margin-top "1rem"}]
+   [".fleet-steps" {:line-height 1.9 :padding-left "1.25rem" :margin 0}]
+   [".fleet-steps li" {:margin-block ".35rem"}]
+   [".fleet-footer" {:border-top "1px solid var(--color-neutral-solid-gray-200)"
+                     :margin-top "3rem" :padding-block "1.5rem 3rem"
+                     :color "var(--color-neutral-solid-gray-600)"
+                     :font-size ".875rem" :line-height 1.8}]
+   [".fleet-footer p" {:margin 0}]
+   ["code" {:font-family "var(--font-family-mono)"
+            :background "var(--color-neutral-solid-gray-50)"
+            :border "1px solid var(--color-neutral-solid-gray-200)"
+            :border-radius 4 :padding "1px 5px" :font-size ".9em"}]])
+
+(def app-css (css/css {:rules app-rules}))
 
 (defn wedge-card [{:keys [href title lead body]}]
   (dds/card
@@ -194,6 +205,9 @@
   [[:script {:type "application/json" :id "catalog-data"}
     (js/JSON.stringify (clj->js (mapv entry->json implemented)))]
    [:script {:src "https://cdn.jsdelivr.net/npm/scittle@0.6.22/dist/scittle.js"}]
+   ;; catalog.cljs は hiccup を html.core で文字列化する(生 HTML を書かない)ので、
+   ;; そのライブラリもブラウザへ同梱する。読み込み順は依存順。
+   [:script {:type "application/x-scittle" :src "html_core.cljs"}]
    [:script {:type "application/x-scittle" :src "catalog.cljs"}]])
 
 (fs/writeFileSync "../index.html"
@@ -207,6 +221,10 @@
                         scripts)
                        "\n"))
 (fs/copyFileSync "catalog.cljs" "../catalog.cljs")
+;; ブラウザ側 .cljs はコピーするだけ(ビルド無し)。
+(def html-root
+  (or (some-> js/process.env.KOTOBA_HTML_ROOT not-empty) "../../../kotoba-lang/html"))
+(fs/copyFileSync (str html-root "/src/html/core.cljc") "../html_core.cljs")
 
 ;; sitemap.xml / robots.txt -- generated from the same registry.edn :demo links
 ;; the catalog table renders (never hand-typed, can't drift from the registry).
@@ -214,12 +232,17 @@
 ;; fleet's operator-console samples) is listed here, so sitemap discovery tracks
 ;; the registry automatically as more verticals earn one.
 (def sitemap-urls (into ["https://cloud-itonami.github.io/"] demo-urls))
-(defn url-entry [u] (str "  <url><loc>" u "</loc></url>"))
+
+;; sitemap も **EDN/hiccup で組み html.core が文字列化する**(markup を文字列で
+;; 手書きしない)。XML 宣言だけは要素ではなく processing instruction なので
+;; 文字列のまま前置する。
+(def sitemap-doc
+  (into [:urlset {:xmlns "http://www.sitemaps.org/schemas/sitemap/0.9"}]
+        (map (fn [u] [:url [:loc u]]) sitemap-urls)))
 (fs/writeFileSync "../sitemap.xml"
                    (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
-                        "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
-                        (apply str (map #(str (url-entry %) "\n") sitemap-urls))
-                        "</urlset>\n"))
+                        (html.core/->html sitemap-doc)
+                        "\n"))
 (fs/writeFileSync "../robots.txt"
                    (str "User-agent: *\nAllow: /\nSitemap: https://cloud-itonami.github.io/sitemap.xml\n"))
 
