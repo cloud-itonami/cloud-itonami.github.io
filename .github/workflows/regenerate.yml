@@ -20,6 +20,8 @@ jobs:
       - uses: actions/checkout@v4
         with: {repository: kotoba-lang/html, path: kotoba-lang/html}
       - uses: actions/checkout@v4
+        with: {repository: kotoba-lang/css, path: kotoba-lang/css}
+      - uses: actions/checkout@v4
         with:
           repository: kotoba-lang/jp-go-digital-design-system
           path: kotoba-lang/jp-go-digital-design-system
@@ -34,11 +36,11 @@ jobs:
         working-directory: cloud-itonami/cloud-itonami.github.io/web
         run: |
           npx nbb \
-            --classpath "../../../kotoba-lang/html/src:../../../kotoba-lang/jp-go-digital-design-system/src" \
+            --classpath "../../../kotoba-lang/html/src:../../../kotoba-lang/css/src:../../../kotoba-lang/jp-go-digital-design-system/src" \
             generate.cljs
       - name: verify (headless harness)
         working-directory: cloud-itonami/cloud-itonami.github.io/web
-        run: npx nbb verify_catalog.cljs
+        run: npx nbb --classpath "../../../kotoba-lang/html/src" verify_catalog.cljs
       - name: commit when changed
         working-directory: cloud-itonami/cloud-itonami.github.io
         run: |

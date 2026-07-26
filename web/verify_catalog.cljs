@@ -6,7 +6,11 @@
 ;;
 ;; Run (from this web/ directory):
 ;;   ../../../../node_modules/.bin/nbb verify_catalog.cljs
-(require '["fs" :as fs])
+;; catalog.cljs は hiccup を html.core で文字列化する。load-string の中で
+;; ns の :require を解決させると nbb では非同期になって落ちるので、ここで
+;; 先に読み込んでおく(load-string 時には既ロード名前空間として解決される)。
+(require '["fs" :as fs]
+         '[html.core])
 
 (def html (fs/readFileSync "../index.html" "utf8"))
 

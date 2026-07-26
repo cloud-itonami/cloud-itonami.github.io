@@ -11,12 +11,12 @@ in-browser filtering (`web/catalog.cljs`), headless harness
 
 ```bash
 cd web && ../../../../node_modules/.bin/nbb \
-  --classpath "../../../kotoba-lang/html/src:../../../kotoba-lang/jp-go-digital-design-system/src" \
+  --classpath "../../../kotoba-lang/html/src:../../../kotoba-lang/css/src:../../../kotoba-lang/jp-go-digital-design-system/src" \
   generate.cljs            # regenerate index.html from the registry
 ../../../../node_modules/.bin/nbb verify_catalog.cljs
 ```
 
-Standalone forks clone `kotoba-lang/{industry,html,jp-go-digital-design-system}`
+Standalone forks clone `kotoba-lang/{industry,html,css,jp-go-digital-design-system}`
 as siblings (the same layout every venture quickstart uses). Regenerate
 whenever the registry advances. See `docs/adr/0001-catalog-surface.md`.
 
