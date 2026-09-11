@@ -5,15 +5,15 @@
 ;;
 ;; 行は **hiccup で組み html.core が文字列化する** — 生 HTML の文字列連結は
 ;; しない(生成側 generate.cljs と同じ規約)。html.core が属性値もテキストも
-;; エスケープするので自前の esc も要らない。html_core.cljs は generate.cljs が
+;; エスケープするので自前の esc も要らない。html_core.cljk は generate.cljs が
 ;; ページと一緒に同梱する。
 (ns fleet.catalog)
 
 ;; html.core は先に読み込まれている前提で **完全修飾** で呼ぶ。
-;; ns の :require にしないのは、headless ハーネス(verify_catalog.cljs)が
+;; ns の :require にしないのは、headless ハーネス(verify_catalog.cljk)が
 ;; このファイルを load-string で評価するため — nbb の load-string は ns の
 ;; :require を解決できない(実測: "Doesn't support name:")。ブラウザ側は
-;; html_core.cljs を先に読む script 順で、nbb 側は事前 require で満たす。
+;; html_core.cljk を先に読む script 順で、nbb 側は事前 require で満たす。
 
 (def entries
   (js->clj (js/JSON.parse (.-textContent (js/document.getElementById "catalog-data")))

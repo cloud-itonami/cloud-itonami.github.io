@@ -27,7 +27,7 @@ at build time. Rationale:
   same registry, not replace it.
 
 ## Consequences
-- Regeneration is manual/scheduled (rerun web/generate.cljs when the
+- Regeneration is manual/scheduled (rerun web/generate.cljk when the
   registry advances); the count badge and rows are never hand-edited.
 - Org profile README links here; the catalog links back to each repo
   and demo.
