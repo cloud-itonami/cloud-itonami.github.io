@@ -1,12 +1,12 @@
 ;; Headless verification for the fleet catalog -- stubs the DOM surface
-;; catalog.cljs touches, feeds it the REAL JSON block from the generated
-;; index.html, loads catalog.cljs, and asserts rendering + filtering.
+;; catalog.cljk touches, feeds it the REAL JSON block from the generated
+;; index.html, loads catalog.cljk, and asserts rendering + filtering.
 ;; nbb script (Node-harnesses-in-nbb rule), same pattern as the venture
 ;; demo harnesses.
 ;;
 ;; Run (from this web/ directory):
-;;   ../../../../node_modules/.bin/nbb verify_catalog.cljs
-;; catalog.cljs は hiccup を html.core で文字列化する。load-string の中で
+;;   ../../../../node_modules/.bin/nbb verify_catalog.cljk
+;; catalog.cljk は hiccup を html.core で文字列化する。load-string の中で
 ;; ns の :require を解決させると nbb では非同期になって落ちるので、ここで
 ;; 先に読み込んでおく(load-string 時には既ロード名前空間として解決される)。
 (require '["fs" :as fs]
@@ -32,7 +32,7 @@
    "empty"        (el "empty" {"hidden" true})})
 
 (aset js/globalThis "document" (js-obj "getElementById" (fn [id] (get elements id))))
-(load-string (fs/readFileSync "../catalog.cljs" "utf8"))
+(load-string (fs/readFileSync "../catalog.cljk" "utf8"))
 
 (defn- rows-html [] (aget (get elements "rows") "innerHTML"))
 (defn- assert! [ok? msg]

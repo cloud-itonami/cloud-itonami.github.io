@@ -5,15 +5,15 @@ static catalog of every implemented governed-actor business, generated
 from [`kotoba-lang/industry`](https://github.com/kotoba-lang/industry)'s
 registry (the fleet's machine-readable source of truth), so the page
 can never drift from the registry. Same zero-build pattern as the
-venture demo pages: nbb authoring (`web/generate.cljs`), scittle
-in-browser filtering (`web/catalog.cljs`), headless harness
-(`web/verify_catalog.cljs`).
+venture demo pages: nbb authoring (`web/generate.cljk`), scittle
+in-browser filtering (`web/catalog.cljk`), headless harness
+(`web/verify_catalog.cljk`).
 
 ```bash
 cd web && ../../../../node_modules/.bin/nbb \
   --classpath "../../../kotoba-lang/html/src:../../../kotoba-lang/css/src:../../../kotoba-lang/jp-go-digital-design-system/src" \
   generate.cljs            # regenerate index.html from the registry
-../../../../node_modules/.bin/nbb verify_catalog.cljs
+../../../../node_modules/.bin/nbb verify_catalog.cljk
 ```
 
 Standalone forks clone `kotoba-lang/{industry,html,css,jp-go-digital-design-system}`
@@ -32,6 +32,6 @@ whenever the registry advances. See `docs/adr/0001-catalog-surface.md`.
 DADS は **light mode 固定**です（上流デジタル庁に dark palette が無い）。
 移行前の `prefers-color-scheme` による dark 対応は意図的に落としています。
 
-`web/generate.cljs` は vendored な `dds.css` を相対パスで読みます。別の
+`web/generate.cljk` は vendored な `dds.css` を相対パスで読みます。別の
 ディレクトリレイアウトから動かす場合は環境変数 `JP_GO_DDS_CSS` で
 上書きしてください。

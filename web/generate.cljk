@@ -3,7 +3,7 @@
 ;; host that already serves the per-venture demos under
 ;; /cloud-itonami-isic-*/). Markup/styling as data via kotoba-lang/html
 ;; + kotoba-lang/jp-go-digital-design-system (nbb authoring, zero build
-;; step for visitors; in-browser filtering is `catalog.cljs` run by
+;; step for visitors; in-browser filtering is `catalog.cljk` run by
 ;; scittle) -- the same pattern as the venture demo pages.
 ;;
 ;; UI は デジタル庁デザインシステム(DADS)を kotoba-lang/jp-go-digital-design-system
@@ -103,10 +103,10 @@
      [:a {:href href} title] " — " lead]
     [:p body]]))
 
-;; Library テーブルの行は scittle(catalog.cljs)が実行時に流し込むので、静的行を
+;; Library テーブルの行は scittle(catalog.cljk)が実行時に流し込むので、静的行を
 ;; 組む dds/table ではなく DADS の table markup を直接組んで tbody に id を付ける。
 ;; DADS のセル装飾は `.dads-table__table :is(td, th)` という子孫セレクタなので、
-;; 注入された素の <tr><td> にもそのまま効く(装飾のために catalog.cljs 側へ
+;; 注入された素の <tr><td> にもそのまま効く(装飾のために catalog.cljk 側へ
 ;; class を足す必要は無い)。
 (def library-table
   [:div {:class "dads-table" :data-row-stripe true}
@@ -194,8 +194,8 @@
       ")"]])
 
    [:footer {:class "fleet-footer"}
-    [:p "このページは " [:code "web/generate.cljs"] " (nbb) が registry から生成し、絞り込みは "
-     [:code "catalog.cljs"] " (scittle = ブラウザ内 ClojureScript) が実行しています。 "
+    [:p "このページは " [:code "web/generate.cljk"] " (nbb) が registry から生成し、絞り込みは "
+     [:code "catalog.cljk"] " (scittle = ブラウザ内 ClojureScript) が実行しています。 "
      [:a {:href "https://github.com/cloud-itonami/cloud-itonami.github.io"} "source"]
      " · "
      [:a {:href "https://github.com/cloud-itonami"} "GitHub org"]]]))
@@ -205,10 +205,10 @@
   [[:script {:type "application/json" :id "catalog-data"}
     (js/JSON.stringify (clj->js (mapv entry->json implemented)))]
    [:script {:src "https://cdn.jsdelivr.net/npm/scittle@0.6.22/dist/scittle.js"}]
-   ;; catalog.cljs は hiccup を html.core で文字列化する(生 HTML を書かない)ので、
+   ;; catalog.cljk は hiccup を html.core で文字列化する(生 HTML を書かない)ので、
    ;; そのライブラリもブラウザへ同梱する。読み込み順は依存順。
-   [:script {:type "application/x-scittle" :src "html_core.cljs"}]
-   [:script {:type "application/x-scittle" :src "catalog.cljs"}]])
+   [:script {:type "application/x-scittle" :src "html_core.cljk"}]
+   [:script {:type "application/x-scittle" :src "catalog.cljk"}]])
 
 (fs/writeFileSync "../index.html"
                   (str (page/->page
@@ -220,11 +220,11 @@
                         body
                         scripts)
                        "\n"))
-(fs/copyFileSync "catalog.cljs" "../catalog.cljs")
+(fs/copyFileSync "catalog.cljk" "../catalog.cljk")
 ;; ブラウザ側 .cljs はコピーするだけ(ビルド無し)。
 (def html-root
   (or (some-> js/process.env.KOTOBA_HTML_ROOT not-empty) "../../../kotoba-lang/html"))
-(fs/copyFileSync (str html-root "/src/html/core.cljc") "../html_core.cljs")
+(fs/copyFileSync (str html-root "/src/html/core.cljc") "../html_core.cljk")
 
 ;; sitemap.xml / robots.txt -- generated from the same registry.edn :demo links
 ;; the catalog table renders (never hand-typed, can't drift from the registry).
